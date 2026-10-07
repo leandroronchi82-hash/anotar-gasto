@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#2a78d6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Anotar gasto">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <title>Anotar gasto</title>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Anotar gasto</h1>
+      <p id="resumo" class="muted"></p>
+    </header>
+
+    <section id="instalar" class="aviso" hidden>
+      Para instalar: toque em <strong>Compartilhar</strong> (o quadrado com a seta) e depois em
+      <strong>Adicionar à Tela de Início</strong>. Depois é só abrir o ícone, como um app.
+    </section>
+
+    <form id="form" autocomplete="off">
+      <label for="valor">Valor (R$)</label>
+      <input id="valor" type="text" inputmode="decimal" placeholder="0,00" enterkeyhint="next" required>
+
+      <label for="descricao">O que foi? <span class="muted">(opcional)</span></label>
+      <input id="descricao" type="text" maxlength="120" placeholder="ex: mercado, gasolina" enterkeyhint="done">
+
+      <label class="check"><input id="usar-local" type="checkbox" checked>
+        <span>Registrar onde estou</span></label>
+
+      <div id="erro" class="erro" role="alert" hidden></div>
+
+      <div class="linha">
+        <button id="salvar" type="submit" class="primario">Salvar</button>
+        <button id="cancelar-edicao" type="button" class="secundario" hidden>Cancelar</button>
+      </div>
+    </form>
+
+    <section>
+      <h2>Anotações <span id="contagem" class="muted"></span></h2>
+      <ul id="lista" class="lista"></ul>
+      <p id="vazio" class="muted" hidden>Nenhuma anotação ainda.</p>
+    </section>
+
+    <section class="exportar">
+      <h2>Levar para o computador</h2>
+      <p class="muted">Gera o arquivo com as anotações e abre a tela de compartilhar (escolha o WhatsApp, por exemplo).
+        Se mandar duas vezes, o computador ignora as repetidas.</p>
+      <button id="exportar-arquivo" type="button" class="primario">Exportar arquivo</button>
+      <div class="linha">
+        <button id="exportar-texto" type="button" class="secundario">Compartilhar como texto</button>
+        <button id="copiar-texto" type="button" class="secundario">Copiar texto</button>
+      </div>
+      <p id="msg" class="msg" hidden></p>
+    </section>
+
+    <p class="rodape muted">As anotações ficam só neste celular, até você exportar. Nada é enviado pela internet.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Anotar gasto",
+  "short_name": "Anotar gasto",
+  "description": "Anote gastos no momento da compra e leve para o app Financeiro no computador.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f5f2",
+  "theme_color": "#2a78d6",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
