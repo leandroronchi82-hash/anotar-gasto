@@ -70,7 +70,9 @@ function lerValor(texto) {
 // "Falar tudo": separa o valor e o que foi a partir de uma frase ditada,
 // ex.: "gastei 50 reais no mercado" -> { valor: 50, descricao: "Mercado" }
 function interpretarFrase(frase) {
-  const texto = String(frase || "").trim().replace(/[.!?;]+$/, "");
+  // o ditado do iPhone escreve "23 e 50" como horário (23h50 ou 23:50): aqui é dinheiro
+  const texto = String(frase || "").trim().replace(/[.!?;]+$/, "")
+    .replace(/(\d+)\s*(?:h|:)\s*(\d{2})(?!\d)/gi, "$1,$2");
   const NUM = "(\\d{1,3}(?:\\.\\d{3})+(?:,\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)";
   const MIL = "(?:\\s*(mil)\\b(?:\\s+e\\s+(\\d{1,3})(?!\\d))?)?";
   const CENTAVOS = "(?:\\s+e\\s+(\\d{1,2})(?!\\d)(?:\\s*centavos?)?)?";
