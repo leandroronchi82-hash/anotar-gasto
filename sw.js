@@ -1,7 +1,7 @@
 // Service worker: guarda a página no celular pra ela abrir sem internet.
 // Só mexe nos arquivos do próprio app; não guarda nem envia nenhuma anotação.
 // Ao publicar uma versão nova do app, aumente o número em VERSAO.
-const VERSAO = "anotar-gasto-v1";
+const VERSAO = "anotar-gasto-v2";
 const ARQUIVOS = [
   "./", "index.html", "style.css", "app.js", "manifest.webmanifest",
   "icon-180.png", "icon-192.png", "icon-512.png",

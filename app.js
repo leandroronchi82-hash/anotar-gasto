@@ -67,6 +67,59 @@ function lerValor(texto) {
   return n > 0 && n < 1e9 ? n : null;
 }
 
+// "Falar tudo": separa o valor e o que foi a partir de uma frase ditada,
+// ex.: "gastei 50 reais no mercado" -> { valor: 50, descricao: "Mercado" }
+function interpretarFrase(frase) {
+  const texto = String(frase || "").trim().replace(/[.!?;]+$/, "");
+  const NUM = "(\\d{1,3}(?:\\.\\d{3})+(?:,\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)";
+  const MIL = "(?:\\s*(mil)\\b(?:\\s+e\\s+(\\d{1,3})(?!\\d))?)?";
+  const CENTAVOS = "(?:\\s+e\\s+(\\d{1,2})(?!\\d)(?:\\s*centavos?)?)?";
+  const MOEDA = "(?:reais|real|contos?)";
+  const montar = (m, num, mil, resto, cent) => {
+    let v = lerValor(num);
+    if (v === null) return null;
+    if (mil) v = v * 1000 + Number(resto || 0);
+    if (cent) v += Number(cent) / 100;
+    return { valor: Math.round(v * 100) / 100, inicio: m.index, fim: m.index + m[0].length };
+  };
+  const tentar = (padrao, ler) => {
+    const m = new RegExp(padrao, "i").exec(texto);
+    return m ? ler(m) : null;
+  };
+  let achado =
+    // R$ 35 | R$ 35 e 90 | 2 mil reais | 35 reais e 90 centavos
+    tentar("R\\$\\s*" + NUM + MIL + CENTAVOS, (m) => montar(m, m[1], m[2], m[3], m[4]))
+    || tentar(NUM + MIL + "\\s*" + MOEDA + "\\b" + CENTAVOS, (m) => montar(m, m[1], m[2], m[3], m[4]))
+    || tentar("\\bmil\\s+reais\\b", (m) => montar(m, "1000"))
+    || tentar("(\\d{1,2})\\s*centavos?\\b", (m) => montar(m, "0," + m[1].padStart(2, "0")))
+    // 23 e 50 | 12,50
+    || tentar("(\\d+)\\s+e\\s+(\\d{2})(?!\\d)", (m) => montar(m, m[1], null, null, m[2]))
+    || tentar("(\\d{1,3}(?:\\.\\d{3})*,\\d{1,2}|\\d+[.,]\\d{1,2})(?!\\d)", (m) => montar(m, m[1]));
+  if (!achado) {
+    // sem "reais" nem centavos: vale o último número da frase
+    const todos = [...texto.matchAll(new RegExp(NUM + MIL, "gi"))];
+    const m = todos[todos.length - 1];
+    if (m) achado = montar(m, m[1], m[2], m[3]);
+  }
+  let resto = achado ? texto.slice(0, achado.inicio) + " " + texto.slice(achado.fim) : texto;
+  resto = resto.replace(/[,;:]+/g, " ").replace(/\s+/g, " ").trim();
+  const sobraInicio = /^(?:(?:eu|gastei|paguei|comprei|deu|foi|de|do|da|no|na|nos|nas|em|com|um|uma|o|a)(?:\s+|$))+/i;
+  const sobraFim = /(?:(?:^|\s+)(?:por|de|deu|foi|custou|no valor|valor|em|no|na|com))+$/i;
+  resto = resto.replace(sobraInicio, "").replace(sobraFim, "").trim();
+  return {
+    valor: achado ? achado.valor : null,
+    descricao: (resto.charAt(0).toUpperCase() + resto.slice(1)).slice(0, 120),
+  };
+}
+
+function aoFalar() {
+  const texto = $("frase").value;
+  const lido = interpretarFrase(texto);
+  $("valor").value = lido.valor === null ? "" : lido.valor.toFixed(2).replace(".", ",");
+  $("descricao").value = lido.descricao;
+  mostrarErro("");
+}
+
 const moeda = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const dataBr = (iso) => iso.split("-").reverse().join("/");
 
@@ -137,6 +190,7 @@ function render() {
 /* ------------------------------------------------------------------ formulário */
 
 function limparFormulario() {
+  $("frase").value = "";
   $("valor").value = "";
   $("descricao").value = "";
   editandoId = null;
@@ -149,6 +203,7 @@ function iniciarEdicao(id) {
   const item = itens.find((i) => i.id === id);
   if (!item) return;
   editandoId = id;
+  $("frase").value = "";
   $("valor").value = item.valor.toFixed(2).replace(".", ",");
   $("descricao").value = item.descricao || "";
   $("salvar").textContent = "Salvar alteração";
@@ -306,6 +361,14 @@ function iniciar() {
     try { localStorage.setItem(CHAVE_LOCAL, $("usar-local").checked ? "1" : "0"); } catch (e) { /* só uma preferência */ }
   });
   $("form").addEventListener("submit", aoSalvar);
+  $("frase").addEventListener("input", aoFalar);
+  $("frase").addEventListener("change", () => {
+    if ($("frase").value.trim() && !$("valor").value) mostrarErro("Não achei o valor. Fale, por exemplo: mercado 50 reais.");
+  });
+  // o "OK" do teclado só fecha o teclado, pra conferir antes de salvar
+  $("frase").addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") { ev.preventDefault(); $("frase").blur(); }
+  });
   $("cancelar-edicao").addEventListener("click", limparFormulario);
   $("exportar-arquivo").addEventListener("click", exportarArquivo);
   $("exportar-texto").addEventListener("click", exportarTexto);
